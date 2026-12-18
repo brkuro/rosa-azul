@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Você — Rosa Azul</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap');
+
+    :root {
+      --bg-top: #040914;
+      --bg-bottom: #0b1936;
+      --blue-core: #0a2351;
+      --blue-mid: #1a56db;
+      --blue-bright: #3b82f6;
+      --blue-glow: #93c5fd;
+      --leaf-dark: #0f3d3e;
+      --leaf-light: #1f6f6d;
+      --text-main: #e2e8f0;
+      --text-soft: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 42%, #102a5c 0%, var(--bg-bottom) 45%, var(--bg-top) 100%);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Fundo de partículas luminosas */
+    #particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Halo de luz atrás da rosa */
+    .ambient-glow {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      width: 340px;
+      height: 340px;
+      transform: translate(-50%, -50%) scale(0.4);
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.35) 0%, rgba(29, 78, 216, 0.12) 45%, transparent 72%);
+      border-radius: 50%;
+      filter: blur(22px);
+      opacity: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .scene.animate .ambient-glow {
+      animation: glowPulse 6s ease-out forwards 1.2s;
+    }
+
+    @keyframes glowPulse {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+      45% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.05); }
+      100% { opacity: 0.75; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    /* Cena principal */
+    .scene {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 480px;
+      height: 76vh;
+      min-height: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 24px;
+    }
+
+    /* Estrutura da flor (caule + cabeça) */
+    .flower-wrapper {
+      position: relative;
+      width: 280px;
+      height: 420px;
+      transform-origin: bottom center;
+    }
+
+    .scene.animate .flower-wrapper {
+      animation: gentleSway 6.5s ease-in-out infinite alternate 3.5s;
+    }
+
+    @keyframes gentleSway {
+      0% { transform: rotate(-1.5deg); }
+      100% { transform: rotate(1.5deg); }
+    }
+
+    /* SVG do caule e folhas */
+    .stem-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .stem-path {
+      fill: none;
+      stroke: url(#stemGrad);
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-dasharray: 290;
+      stroke-dashoffset: 290;
+    }
+
+    .scene.animate .stem-path {
+      animation: drawLine 1.8s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+    }
+
+    .leaf {
+      fill: url(#leafGrad);
+      stroke: rgba(147, 197, 253, 0.25);
+      stroke-width: 1;
+      opacity: 0;
+      transform-box: fill-box;
+    }
+
+    .leaf-left {
+      transform-origin: 100% 90%;
+      transform: scale(0) rotate(-35deg);
+    }
+
+    .leaf-right {
+      transform-origin: 0% 90%;
+      transform: scale(0) rotate(35deg);
+    }
+
+    .scene.animate .leaf-left {
+      animation: growLeafLeft 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards 1.1s;
+    }
+
+    .scene.animate .leaf-right {
+      animation: growLeafRight 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards 1.35s;
+    }
+
+    @keyframes drawLine {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes growLeafLeft {
+      to { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes growLeafRight {
+      to { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    /* Cabeça da Rosa */
+    .rose-head {
+      position: absolute;
+      top: 48px;
+      left: 50%;
+      width: 180px;
+      height: 180px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 700px;
+    }
+
+    /* Sépalas atrás das pétalas */
+    .sepal {
+      position: absolute;
+      bottom: 62px;
+      width: 26px;
+      height: 54px;
+      background: linear-gradient(180deg, #2b8a78 0%, #0f3d3e 100%);
+      border-radius: 50% 50% 10% 10% / 75% 75% 15% 15%;
+      transform-origin: bottom center;
+      opacity: 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .sepal-1 { transform: rotate(-55deg) scaleY(0); }
+    .sepal-2 { transform: rotate(-22deg) scaleY(0); }
+    .sepal-3 { transform: rotate(22deg) scaleY(0); }
+    .sepal-4 { transform: rotate(55deg) scaleY(0); }
+
+    .scene.animate .sepal-1 { animation: popSepal1 0.9s ease-out forwards 1.6s; }
+    .scene.animate .sepal-2 { animation: popSepal2 0.9s ease-out forwards 1.68s; }
+    .scene.animate .sepal-3 { animation: popSepal3 0.9s ease-out forwards 1.72s; }
+    .scene.animate .sepal-4 { animation: popSepal4 0.9s ease-out forwards 1.78s; }
+
+    @keyframes popSepal1 { to { opacity: 1; transform: rotate(-68deg) scaleY(1); } }
+    @keyframes popSepal2 { to { opacity: 1; transform: rotate(-30deg) scaleY(1); } }
+    @keyframes popSepal3 { to { opacity: 1; transform: rotate(30deg) scaleY(1); } }
+    @keyframes popSepal4 { to { opacity: 1; transform: rotate(68deg) scaleY(1); } }
+
+    /* Pétalas da Rosa */
+    .petal {
+      position: absolute;
+      bottom: 72px;
+      transform-origin: 50% 92%;
+      border-radius: 52% 48% 38% 38% / 64% 64% 36% 36%;
+      opacity: 0;
+      transform: translateY(14px) rotate(var(--r-start, 0deg)) scale(0.18);
+      box-shadow:
+        inset 0 12px 24px rgba(147, 197, 253, 0.28),
+        inset 0 -18px 28px rgba(4, 15, 43, 0.72),
+        0 6px 18px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(191, 219, 254, 0.22);
+      backdrop-filter: blur(1px);
+    }
+
+    /* Camada externa (pétalas maiores, azul mais profundo) */
+    .petal.outer {
+      width: 78px;
+      height: 92px;
+      background: radial-gradient(circle at 50% 24%, #60a5fa 0%, #1d4ed8 46%, #0c2461 100%);
+      z-index: 1;
+    }
+
+    /* Camada intermediária */
+    .petal.mid {
+      width: 64px;
+      height: 78px;
+      background: radial-gradient(circle at 50% 22%, #93c5fd 0%, #2563eb 48%, #0f2c6e 100%);
+      z-index: 2;
+    }
+
+    /* Camada interna (miolo mais iluminado) */
+    .petal.inner {
+      width: 48px;
+      height: 62px;
+      background: radial-gradient(circle at 50% 20%, #dbeafe 0%, #3b82f6 45%, #173a8a 100%);
+      z-index: 3;
+    }
+
+    /* Núcleo central */
+    .rose-core {
+      position: absolute;
+      bottom: 84px;
+      width: 34px;
+      height: 44px;
+      background: radial-gradient(circle at 50% 30%, #e0f2fe 0%, #60a5fa 40%, #1e3a8a 100%);
+      border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%;
+      z-index: 4;
+      opacity: 0;
+      transform: scale(0.1);
+      box-shadow: 0 0 22px rgba(96, 165, 250, 0.55);
+    }
+
+    .scene.animate .rose-core {
+      animation: bloomCore 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards 2.0s;
+    }
+
+    @keyframes bloomCore {
+      0% { opacity: 0; transform: scale(0.1); }
+      50% { opacity: 1; transform: scale(1.08); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Animação de abertura de cada pétala usando variáveis CSS */
+    .scene.animate .petal {
+      animation: bloomPetal var(--dur, 1.8s) cubic-bezier(0.2, 0.9, 0.25, 1) forwards var(--delay, 2s);
+    }
+
+    @keyframes bloomPetal {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) rotate(var(--r-start)) scale(0.15);
+      }
+      35% {
+        opacity: 0.95;
+      }
+      100% {
+        opacity: 0.96;
+        transform: translate(var(--tx, 0px), var(--ty, 0px)) rotate(var(--r-end)) scale(1);
+      }
+    }
+
+    /* Dedicatória */
+    .message-box {
+      position: relative;
+      z-index: 4;
+      text-align: center;
+      padding: 0 24px;
+      margin-top: -12px;
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    .scene.animate .message-box {
+      animation: fadeUp 1.6s ease-out forwards 3.4s;
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .dedication-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 5vw, 2.4rem);
+      font-weight: 600;
+      font-style: italic;
+      letter-spacing: 0.02em;
+      color: #dbeafe;
+      text-shadow: 0 0 18px rgba(96, 165, 250, 0.45);
+      margin-bottom: 6px;
+    }
+
+    .dedication-sub {
+      font-size: 0.95rem;
+      font-weight: 300;
+      color: var(--text-soft);
+      max-width: 340px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* Barra de controles discretos */
+    .controls {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+      transition: opacity 0.3s ease;
+    }
+
+    .controls.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    button {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      color: #dbeafe;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      background: rgba(37, 99, 235, 0.35);
+      border-color: rgba(147, 197, 253, 0.6);
+      transform: translateY(-1px);
+    }
+
+    /* Modal simples para editar mensagem */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #0f172a;
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      border-radius: 16px;
+      padding: 22px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      margin-bottom: 14px;
+      color: #dbeafe;
+    }
+
+    .modal label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      margin-bottom: 6px;
+      margin-top: 10px;
+    }
+
+    .modal input,
+    .modal textarea {
+      width: 100%;
+      background: #020617;
+      border: 1px solid rgba(147, 197, 253, 0.22);
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .modal input:focus,
+    .modal textarea:focus {
+      border-color: #60a5fa;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles"></canvas>
+
+  <main class="scene animate" id="scene">
+    <div class="ambient-glow"></div>
+
+    <div class="flower-wrapper">
+      <!-- Caule e folhas em SVG -->
+      <svg class="stem-svg" viewBox="0 0 280 420">
+        <defs>
+          <linearGradient id="stemGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#072227" />
+            <stop offset="60%" stop-color="#0f4c4c" />
+            <stop offset="100%" stop-color="#2b8a78" />
+          </linearGradient>
+          <linearGradient id="leafGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#0a2e30" />
+            <stop offset="55%" stop-color="#145c5a" />
+            <stop offset="100%" stop-color="#2b8a78" />
+          </linearGradient>
+        </defs>
+
+        <!-- Caule levemente curvado -->
+        <path class="stem-path" d="M 140 415 C 136 330, 146 250, 140 165" />
+
+        <!-- Folha esquerda -->
+        <path class="leaf leaf-left" d="M 140 310 C 102 308, 72 280, 68 250 C 104 252, 130 278, 140 310 Z" />
+
+        <!-- Folha direita -->
+        <path class="leaf leaf-right" d="M 142 268 C 178 264, 210 238, 214 206 C 178 210, 152 234, 142 268 Z" />
+      </svg>
+
+      <!-- Cabeça da rosa -->
+      <div class="rose-head">
+        <!-- Sépalas -->
+        <div class="sepal sepal-1"></div>
+        <div class="sepal sepal-2"></div>
+        <div class="sepal sepal-3"></div>
+        <div class="sepal sepal-4"></div>
+
+        <!-- Pétalas externas (6 pétalas) -->
+        <div class="petal outer" style="--r-start:-6deg;  --r-end:-66deg; --tx:-22px; --ty:6px;  --delay:1.85s; --dur:2.0s;"></div>
+        <div class="petal outer" style="--r-start:6deg;   --r-end:66deg;  --tx:22px;  --ty:6px;  --delay:1.90s; --dur:2.0s;"></div>
+        <div class="petal outer" style="--r-start:-4deg;  --r-end:-40deg; --tx:-14px; --ty:-2px; --delay:2.05s; --dur:1.9s;"></div>
+        <div class="petal outer" style="--r-start:4deg;   --r-end:40deg;  --tx:14px;  --ty:-2px; --delay:2.10s; --dur:1.9s;"></div>
+        <div class="petal outer" style="--r-start:-2deg;  --r-end:-14deg; --tx:-4px;  --ty:-10px;--delay:2.20s; --dur:1.8s;"></div>
+        <div class="petal outer" style="--r-start:2deg;   --r-end:14deg;  --tx:4px;   --ty:-10px;--delay:2.25s; --dur:1.8s;"></div>
+
+        <!-- Pétalas intermediárias (4 pétalas) -->
+        <div class="petal mid"   style="--r-start:-8deg;  --r-end:-46deg; --tx:-12px; --ty:2px;  --delay:2.35s; --dur:1.7s;"></div>
+        <div class="petal mid"   style="--r-start:8deg;   --r-end:46deg;  --tx:12px;  --ty:2px;  --delay:2.40s; --dur:1.7s;"></div>
+        <div class="petal mid"   style="--r-start:-4deg;  --r-end:-18deg; --tx:-5px;  --ty:-4px; --delay:2.52s; --dur:1.6s;"></div>
+        <div class="petal mid"   style="--r-start:4deg;   --r-end:18deg;  --tx:5px;   --ty:-4px; --delay:2.58s; --dur:1.6s;"></div>
+
+        <!-- Pétalas internas (4 pétalas) -->
+        <div class="petal inner" style="--r-start:-6deg;  --r-end:-28deg; --tx:-6px;  --ty:0px;  --delay:2.68s; --dur:1.5s;"></div>
+        <div class="petal inner" style="--r-start:6deg;   --r-end:28deg;  --tx:6px;   --ty:0px;  --delay:2.74s; --dur:1.5s;"></div>
+        <div class="petal inner" style="--r-start:-3deg;  --r-end:-10deg; --tx:-2px;  --ty:-3px; --delay:2.82s; --dur:1.4s;"></div>
+        <div class="petal inner" style="--r-start:3deg;   --r-end:10deg;  --tx:2px;   --ty:-3px; --delay:2.88s; --dur:1.4s;"></div>
+
+        <!-- Núcleo da rosa -->
+        <div class="rose-core"></div>
+      </div>
+    </div>
+
+    <div class="message-box">
+      <h1 class="dedication-title" id="titleText">Para você</h1>
+      <p class="dedication-sub" id="subText">Uma rosa azul, porque coisas raras merecem um detalhe só delas.</p>
+    </div>
+  </main>
+
+  <!-- Botões discretos -->
+<div class="controls hidden" id="controls">
+    <button type="button" id="replayBtn">Rever</button>
+    <button type="button" id="editBtn">Editar mensagem</button>
+    <button type="button" id="cleanBtn">Modo limpo</button>
+  </div>
+
+  <!-- Modal de edição -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3>Personalizar dedicatória</h3>
+      <label for="inputTitle">Título</label>
+      <input type="text" id="inputTitle" value="Para você" maxlength="50" />
+      <label for="inputSub">Mensagem</label>
+      <textarea id="inputSub" rows="3" maxlength="160">Uma rosa azul, porque coisas raras merecem um detalhe só delas.</textarea>
+      <div class="modal-actions">
+        <button type="button" id="cancelBtn">Cancelar</button>
+        <button type="button" id="saveBtn">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Controle de replay da animação
+    const scene = document.getElementById('scene');
+    const replayBtn = document.getElementById('replayBtn');
+
+    function replayAnimation() {
+      scene.classList.remove('animate');
+      void scene.offsetWidth; // força reflow no navegador
+      scene.classList.add('animate');
+    }
+
+    replayBtn.addEventListener('click', replayAnimation);
+
+    // Edição da mensagem
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const editBtn = document.getElementById('editBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const inputTitle = document.getElementById('inputTitle');
+    const inputSub = document.getElementById('inputSub');
+    const titleText = document.getElementById('titleText');
+    const subText = document.getElementById('subText');
+
+    editBtn.addEventListener('click', () => modalBackdrop.classList.add('open'));
+    cancelBtn.addEventListener('click', () => modalBackdrop.classList.remove('open'));
+    saveBtn.addEventListener('click', () => {
+      titleText.textContent = inputTitle.value.trim() || 'Para você';
+      subText.textContent = inputSub.value.trim();
+      modalBackdrop.classList.remove('open');
+      replayAnimation();
+    });
+
+    // Modo limpo (clique duplo na tela para trazer os botões de volta)
+    const controls = document.getElementById('controls');
+    const cleanBtn = document.getElementById('cleanBtn');
+
+    cleanBtn.addEventListener('click', () => controls.classList.add('hidden'));
+    window.addEventListener('dblclick', () => controls.classList.remove('hidden'));
+
+    // Partículas flutuantes no Canvas
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let width, height, particles;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    function initParticles() {
+      particles = Array.from({ length: 45 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2 + 0.6,
+        vy: Math.random() * 0.35 + 0.12,
+        vx: (Math.random() - 0.5) * 0.2,
+        alpha: Math.random() * 0.55 + 0.15
+      }));
+    }
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, width, height);
+      for (const p of particles) {
+        p.y -= p.vy;
+        p.x += p.vx;
+        if (p.y < -10) {
+          p.y = height + 10;
+          p.x = Math.random() * width;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(147, 197, 253, ${p.alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(drawParticles);
+    }
+
+    window.addEventListener('resize', () => {
+      resize();
+      initParticles();
+    });
+
+    resize();
+    initParticles();
+    drawParticles();
+  </script>
+</body>
+</html>
